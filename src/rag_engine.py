@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import chromadb
 import streamlit as st
 from pathlib import Path
 from typing import List, Tuple
@@ -73,18 +74,29 @@ def split_documents(docs: List[Document], chunk_size: int = 800, chunk_overlap: 
 # -----------------------------
 # Stage 3 + 4: Embeddings + Vector DB
 # -----------------------------
+
 def build_vectorstore(chunks: List[Document], persist_directory: str = DB_DIR):
+
+    # Remove old database before rebuilding
     if Path(persist_directory).exists():
         shutil.rmtree(persist_directory)
 
-    vectorstore = Chroma.from_documents(
-        documents=chunks,
-        embedding=get_embeddings(),
-        persist_directory=persist_directory,
-        collection_name="career_coach_rag",
+    # Explicitly initialize persistent ChromaDB client
+    client = chromadb.PersistentClient(
+        path=persist_directory
     )
-    return vectorstore
 
+    # Create LangChain vector store
+    vectorstore = Chroma(
+        client=client,
+        collection_name="career_coach_rag",
+        embedding_function=get_embeddings()
+    )
+
+    # Add document chunks
+    vectorstore.add_documents(chunks)
+
+    return vectorstore
 
 # -----------------------------
 # Stage 5: Retrieve Context
