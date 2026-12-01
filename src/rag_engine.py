@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import streamlit as st
 from pathlib import Path
 from typing import List, Tuple
 
@@ -13,17 +14,28 @@ from langchain_groq import ChatGroq
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
+from langchain_groq import ChatGroq
 
 load_dotenv()
 
 DB_DIR = "career_coach_chroma_db"
 
-
 def get_llm(model="openai/gpt-oss-20b", temperature=0.2):
     api_key = os.getenv("GROQ_API_KEY")
+
+    # Get API key from Streamlit Cloud Secrets if not found locally
     if not api_key:
-        raise ValueError("GROQ_API_KEY not found. Create a .env file and add your Groq API key.")
-    return ChatGroq(model=model, temperature=temperature)
+        try:
+            api_key = st.secrets["GROQ_API_KEY"]
+        except (KeyError, FileNotFoundError):
+            raise ValueError("GROQ_API_KEY not found. Add it to your .env file or Streamlit Secrets.")
+
+    return ChatGroq(
+        model=model,
+        temperature=temperature,
+        groq_api_key=api_key
+    )
+
 
 
 def get_embeddings():
