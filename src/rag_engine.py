@@ -77,8 +77,14 @@ def split_documents(docs: List[Document], chunk_size: int = 800, chunk_overlap: 
 
 def build_vectorstore(chunks: List[Document], persist_directory: str = DB_DIR):
 
-    # Create an explicit in-memory ChromaDB client
+    # Diagnostic information for Streamlit Cloud
+    print("CHROMA VERSION:", chromadb.__version__)
+    print("CHROMA TENANT ENV:", os.getenv("CHROMA_TENANT"))
+    print("CHROMA DATABASE ENV:", os.getenv("CHROMA_DATABASE"))
+
+    # Create an in-memory ChromaDB client
     client = chromadb.EphemeralClient()
+    print("CHROMA CLIENT CREATED SUCCESSFULLY")
 
     # Create vector store
     vectorstore = Chroma.from_documents(
@@ -89,6 +95,7 @@ def build_vectorstore(chunks: List[Document], persist_directory: str = DB_DIR):
     )
 
     return vectorstore
+
 
 
 # -----------------------------
