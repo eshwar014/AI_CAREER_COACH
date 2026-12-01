@@ -83,6 +83,7 @@ def build_vectorstore(chunks: List[Document], persist_directory: str = DB_DIR):
     print("CHROMA DATABASE ENV:", os.getenv("CHROMA_DATABASE"))
 
     # Create an in-memory ChromaDB client
+    print("INSTALLED CHROMADB VERSION:", chromadb.__version__)
     client = chromadb.EphemeralClient()
     print("CHROMA CLIENT CREATED SUCCESSFULLY")
 
