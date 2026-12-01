@@ -77,26 +77,19 @@ def split_documents(docs: List[Document], chunk_size: int = 800, chunk_overlap: 
 
 def build_vectorstore(chunks: List[Document], persist_directory: str = DB_DIR):
 
-    # Remove old database before rebuilding
-    if Path(persist_directory).exists():
-        shutil.rmtree(persist_directory)
+    # Create an explicit in-memory ChromaDB client
+    client = chromadb.EphemeralClient()
 
-    # Explicitly initialize persistent ChromaDB client
-    client = chromadb.PersistentClient(
-        path=persist_directory
-    )
-
-    # Create LangChain vector store
-    vectorstore = Chroma(
+    # Create vector store
+    vectorstore = Chroma.from_documents(
+        documents=chunks,
+        embedding=get_embeddings(),
         client=client,
         collection_name="career_coach_rag",
-        embedding_function=get_embeddings()
     )
 
-    # Add document chunks
-    vectorstore.add_documents(chunks)
-
     return vectorstore
+
 
 # -----------------------------
 # Stage 5: Retrieve Context
